@@ -6,6 +6,7 @@ Main file
 
 from typing import List
 import logging
+form os import environ
 import re
 
 
@@ -32,6 +33,23 @@ def filter_datum(fields: List[str], redaction: str,
                          f'{f}={redaction}{separator}', message)
     return message
 
+
+def get_logger():
+    """
+    Returns a Logger object for handling Personal Data
+    Returns:
+        A Logger object with INFO log level and RedactingFormatter
+        formatter for filtering PII fields
+    """
+    logger = logging.getLogger("user_data")
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+
+    stream_handler = logging.StreamHandler()
+    stream_handler.setFormatter(RedactingFormatter(List(PII_FIELDS)))
+    logger.addHandler(stream_Handler)
+
+    return logger
 
 class RedactingFormatter(logging.Formatter):
     """ Redacting Formatter class
